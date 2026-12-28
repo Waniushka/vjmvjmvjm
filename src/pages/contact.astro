@@ -1,7 +1,8 @@
 ---
 /* Dessin (canvas) + formulaire Netlify. Le vrai formulaire est dans le HTML : Netlify le détecte
    au build, plus de copie statique cachée dans le gabarit. Le script d'envoi reprend l'ancien
-   ContactPage (fetch POST multipart vers `/`, dessin joint en PNG). */
+   ContactPage (fetch POST multipart vers `/`, dessin joint en PNG, photo réduite en JPEG).
+   L'e-mail avec pièces jointes part de netlify/functions/contact-email.mjs. */
 import { getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
@@ -54,6 +55,7 @@ const ICONS: Record<string, string> = {
             <label>nom<input name="nom" required autocomplete="name" /></label>
             <label>email<input name="email" type="email" required autocomplete="email" /></label>
             <label>message<textarea name="message" rows="5" required></textarea></label>
+            <label>image (facultatif)<input name="image" type="file" accept="image/*" /></label>
             <!-- Déclare le champ du dessin à Netlify ; le PNG est joint par le script. -->
             <input type="file" name="dessin" accept="image/png" hidden />
             <button type="submit" class="envoyer">Envoyer</button>
@@ -82,6 +84,7 @@ const ICONS: Record<string, string> = {
   const LINE_WIDTH = 2.5;
   // Netlify limite toute la requête à 8 Mo : deux millions de pixels gardent le trait net avec une marge sûre.
   const MAX_EXPORT_PIXELS = 2_000_000;
+  const MAX_PHOTO_SIDE = 2400;
   type Stroke = { color: string; pts: { x: number; y: number }[] };
 
   let canvas: HTMLCanvasElement | null = null;
@@ -135,6 +138,22 @@ const ICONS: Record<string, string> = {
       }
       out.toBlob(done, "image/png");
     });
+  }
+
+  // Réduite et réencodée en JPEG : reste loin des 8 Mo et retire la position GPS des photos de téléphone.
+  async function photoBlob(file: File): Promise<Blob> {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(bitmap.width, bitmap.height));
+    const out = document.createElement("canvas");
+    out.width = Math.max(1, Math.round(bitmap.width * scale));
+    out.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = out.getContext("2d")!;
+    ctx.fillStyle = "#FFFFFF"; // un PNG transparent sortirait noir en JPEG
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(bitmap, 0, 0, out.width, out.height);
+    bitmap.close();
+    return new Promise((done, fail) =>
+      out.toBlob((b) => (b ? done(b) : fail(new Error("JPEG impossible"))), "image/jpeg", 0.85));
   }
 
   function init() {
@@ -196,16 +215,28 @@ const ICONS: Record<string, string> = {
       try {
         const formData = new FormData(form);
         formData.delete("dessin"); // le champ fichier vide ne part pas : seul le PNG dessiné
+        const photo = formData.get("image") as File;
+        formData.delete("image");
+        if (photo.size) {
+          try {
+            formData.append("image", await photoBlob(photo), `image-${Date.now()}.jpg`);
+          } catch (error) {
+            console.error("Image illisible", error);
+            statut.textContent = "Cette image ne peut pas être lue. Essayez avec un fichier JPG ou PNG.";
+            statut.setAttribute("data-error", "");
+            return;
+          }
+        }
         const drawing = await toBlob();
         if (drawing) formData.append("dessin", drawing, `dessin-${Date.now()}.png`);
         const response = await fetch("/", { method: "POST", body: formData });
         if (!response.ok) throw new Error(`Netlify Forms: ${response.status}`);
         form.reset();
         clear();
-        statut.textContent = "Merci, votre message et votre dessin ont bien été envoyés.";
+        statut.textContent = "Merci, votre message a bien été envoyé.";
       } catch (error) {
         console.error("Échec de l’envoi du formulaire", error);
-        statut.textContent = "L’envoi a échoué. Votre dessin est conservé : vous pouvez réessayer.";
+        statut.textContent = "L’envoi a échoué. Votre message, votre image et votre dessin sont conservés : vous pouvez réessayer.";
         statut.setAttribute("data-error", "");
       } finally {
         button.disabled = false; button.textContent = "Envoyer";
@@ -251,6 +282,7 @@ const ICONS: Record<string, string> = {
     display: block; width: 100%; padding: 10px 12px; background: transparent; border: 1px solid var(--border);
     color: var(--fg); font-family: var(--font-body); font-size: 15px; margin-top: 6px;
   }
+  form input[hidden] { display: none; }
   textarea { resize: vertical; }
   .envoyer {
     align-self: flex-start; background: var(--fg); color: var(--bg); border: none; min-height: 44px;

@@ -38,7 +38,8 @@ Le formulaire `contact` envoie bien, mais personne n'est notifié. Depuis le 202
 
 | Fichier | Role |
 |---------|------|
-| `src/pages/contact.astro` | Formulaire Netlify `contact` (honeypot, PNG du dessin joint en multipart, POST sur `/`) ; inchangé, il fonctionne |
+| `src/pages/contact.astro` | Formulaire Netlify `contact` (honeypot, image facultative réduite en JPEG et PNG du dessin en multipart, POST sur `/`) |
+| `netlify/functions/contact-email.mjs`, `src/lib/contact-mail.mjs` | À chaque soumission vérifiée, e-mail à Vania avec image et dessin en pièces jointes, par le SMTP Infomaniak. Variables Netlify `SMTP_USER` et `SMTP_PASS`, à recréer dans le nouveau projet |
 | `netlify.toml` | Build, Node/Python et branche `content` ignorée : c'est tout ce que le nouveau projet reprend |
 | `public/admin/config.yml` | Backend GitHub du CMS : sa connexion passe par l'OAuth du projet Netlify |
 | `.netlify/state.json` | Lien CLI vers `casavjm`, à retirer après la bascule |

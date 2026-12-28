@@ -311,7 +311,7 @@ test('the contact page has the Netlify form with its fields and drawing export',
   const page = dist('contact.html');
   assert.match(page, /<form[^>]*name="contact"[^>]*data-netlify="true"/);
   assert.match(page, /<input[^>]*name="form-name"[^>]*value="contact"/);
-  for (const field of ['nom', 'email', 'message', 'dessin']) assert.match(page, new RegExp(`name="${field}"`), field);
+  for (const field of ['nom', 'email', 'message', 'image', 'dessin']) assert.match(page, new RegExp(`name="${field}"`), field);
   assert.match(page, /type="file"[^>]*name="dessin"/);
   const source = read('src/pages/contact.astro');
   assert.match(source, /toBlob\(/);
