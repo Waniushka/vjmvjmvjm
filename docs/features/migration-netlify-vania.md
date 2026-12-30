@@ -7,6 +7,14 @@
 
 ---
 
+## Etat 2026-12-30
+
+**Fait :** nouveau projet Netlify `vjmvjmvjm`, relié au repo `Waniushka/vjmvjmvjm` (branche `main`), premier déploiement en production réussi ; pages identiques à celles de vjmvjmvjm.com, sauf `/contact` (champ image ajouté) ; le CMS (`public/admin/config.yml`) enregistre désormais dans `Waniushka/vjmvjmvjm` ; détection des formulaires activée, `SMTP_USER` et `SMTP_PASS` renseignés (effectifs au prochain déploiement en production) ; projet public.
+**Reste :** redéployer en production, OAuth GitHub du CMS (étape 6), bascule du domaine (étape 7), tests (étape 8), suppression de `casavjm` (étape 9).
+**Piège :** ne plus modifier le contenu depuis l'ancien CMS : il écrit dans `jonathanvouilloz/vjmvjmvjm`, que le nouveau projet ne lit pas.
+
+---
+
 # Migration Netlify vers le compte de Vania
 
 > **Statut** : EN COURS (opérations, aucun code) · **Ouvert** : 2026-11-09
