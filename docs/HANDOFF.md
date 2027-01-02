@@ -1,10 +1,9 @@
-# HANDOFF — 2026-11-09
+# HANDOFF — 2027-01-02
 
 ## Features actives
 | Feature | Fichier | Statut |
 |---------|---------|--------|
-| Migration Netlify vers le compte de Vania | docs/features/migration-netlify-vania.md | **EN COURS** — opérations à faire par Jonathan |
+| Hébergement Netlify et e-mail du formulaire | docs/features/migration-netlify-vania.md | **EN COURS** — reste le test d'envoi réel |
 
 ## Reprendre ici
-Migration Netlify : les tâches de Jonathan sont dans `cerveau/10-Projets/wania/wania-human.md`. Après la bascule : supprimer `.netlify/state.json`.
-Commit : 534bc5e docs(news-grille-heure): fiche feature, index, plan et décisions
+Le site reste sur `casavjm` (migration abandonnée). Suite : section « Reste » de la fiche. Tâches de Jonathan : `cerveau/10-Projets/wania/wania-human.md`.
