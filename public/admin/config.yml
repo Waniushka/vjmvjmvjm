@@ -11,7 +11,7 @@
 # photo de téléphone peut donc être déposée telle quelle.
 backend:
   name: github
-  repo: jonathanvouilloz/vjmvjmvjm
+  repo: Waniushka/vjmvjmvjm
   branch: content
   # Fait apparaître « Publish Changes » (menu du compte, en haut à droite) : il envoie
   # l'événement `sveltia-cms-publish` qui lance .github/workflows/publier.yml.
